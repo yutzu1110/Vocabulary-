@@ -113,6 +113,27 @@ main{padding:20px;max-width:680px;margin:0 auto}
 .complete-card h2{font-family:'Instrument Serif',serif;font-size:28px;color:var(--accent3);margin-bottom:8px}
 .complete-card p{color:var(--text2);font-size:14px;margin-bottom:20px}
 select{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);outline:none;cursor:pointer}
+.uq-row{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.uq-row.focus{border-color:var(--accent);background:rgba(196,129,58,.04)}
+.uq-star{background:none;border:none;font-size:18px;cursor:pointer;color:var(--accent);padding:0 2px;line-height:1}
+.uq-name{flex:1;font-size:14px;font-weight:600}
+.uq-streak{font-size:11px;color:var(--accent);margin-left:6px;font-family:'DM Mono',monospace}
+.uq-lights{display:flex;gap:5px}
+.uq-light{width:12px;height:12px;border-radius:50%;background:var(--border);transition:all .3s}
+.uq-light.on{background:var(--accent3);box-shadow:0 0 6px rgba(74,158,122,.6)}
+.uq-light.big{width:22px;height:22px}
+.uq-go{background:var(--purple);color:#fff;border:none;border-radius:10px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap}
+.uq-close{background:none;border:1px solid var(--border);border-radius:100px;padding:4px 12px;font-size:12px;color:var(--text3);cursor:pointer;font-family:'DM Sans',sans-serif}
+.pdot.bad{background:var(--accent2)}
+#unitQuizList{margin-bottom:18px}
+.add-sec{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:14px}
+.add-sec h3{font-family:'Instrument Serif',serif;font-weight:400;font-size:19px;margin-bottom:10px}
+.fld{width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:10px;background:var(--surface2);font-family:'DM Sans',sans-serif;font-size:14px;margin-bottom:8px;color:var(--text);outline:none;resize:vertical}
+.fld:focus{border-color:var(--accent)}
+.row2{display:flex;gap:8px}
+.cw-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px}
+.del-btn{background:none;border:none;color:var(--accent2);cursor:pointer;font-size:12px;font-weight:600;font-family:'DM Sans',sans-serif;white-space:nowrap}
+.note{font-size:12px;color:var(--text3);line-height:1.6;margin-bottom:8px}
 @media(max-width:480px){.opts{grid-template-columns:1fr}.word-grid{grid-template-columns:1fr 1fr}.tab-btn{padding:10px 10px;font-size:12px}}
 </style>
 </head>
@@ -128,6 +149,7 @@ select{background:var(--surface2);border:1px solid var(--border);border-radius:8
   <button class="tab-btn on" onclick="switchTab('practice',this)">Practice</button>
   <button class="tab-btn" onclick="switchTab('words',this)">Word Bank</button>
   <button class="tab-btn" onclick="switchTab('sentences',this)">Sentences</button>
+  <button class="tab-btn" onclick="switchTab('add',this)">➕ Add</button>
 </div>
 <div class="score-pop" id="scorePop"></div>
 <main>
@@ -184,9 +206,10 @@ select{background:var(--surface2);border:1px solid var(--border);border-radius:8
       <div style="font-family:'Instrument Serif',serif;font-size:20px">Word Bank</div>
       <div style="display:flex;gap:8px;align-items:center">
         <select id="wbSel" onchange="renderWB()" style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);outline:none;cursor:pointer"><option value="all">All Units</option></select>
-        <button onclick="startWordQuiz()" style="background:var(--purple);color:#fff;border:none;border-radius:10px;padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap">🎯 Quiz</button>
+        <button onclick="startWordQuiz()" style="background:var(--purple);color:#fff;border:none;border-radius:10px;padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap">🎲 Random</button>
       </div>
     </div>
+    <div id="unitQuizList"></div>
     <!-- Word Quiz Area -->
     <div id="wordQuizArea" style="display:none;margin-bottom:20px"></div>
     <div class="word-grid" id="wordGrid"></div>
@@ -221,6 +244,47 @@ select{background:var(--surface2);border:1px solid var(--border);border-radius:8
     <div style="margin-top:20px;border-top:1px solid var(--border);padding-top:14px">
       <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px">All Sentences</div>
       <div id="sentListArea"></div>
+    </div>
+  </div>
+  <div class="page" id="page-add">
+    <div class="add-sec">
+      <h3>新增單字</h3>
+      <div class="note">加到哪個單元：</div>
+      <select id="awUnit" class="fld"></select>
+      <div class="row2"><input id="awW" class="fld" placeholder="English word / phrase" autocapitalize="off" autocorrect="off"><select id="awType" class="fld" style="width:110px"><option>n</option><option>v</option><option>adj</option><option>adv</option><option>phrase</option><option>conj</option></select></div>
+      <input id="awZh" class="fld" placeholder="中文意思（可加同義字，例：威脅（= endanger））">
+      <textarea id="awEx" class="fld" rows="2" placeholder="例句（要包含這個單字，同樣拼法）— 自己寫，或按 AI 生成"></textarea>
+      <input id="awExZh" class="fld" placeholder="例句的中文翻譯">
+      <label class="note" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="awSent" checked> 例句也加入句子練習（需要有中文翻譯）</label>
+      <div class="row2"><button class="check-btn" id="awGen" style="flex:1;background:var(--purple)" onclick="aiGenOne()">✨ AI 生成例句</button><button class="check-btn" style="flex:1" onclick="addWord()">＋ 加入</button></div>
+      <div class="feedback" id="awFb"></div>
+    </div>
+    <div class="add-sec">
+      <h3>一次加很多個</h3>
+      <div class="note">加到上面選的單元。一行一個，格式：<b>單字 = 中文</b>。有設定 API key 會自動生成例句、詞性和翻譯（只寫單字不寫中文也可以）；沒有 key 的話中文一定要寫，例句之後可以自己補。</div>
+      <textarea id="bulkTxt" class="fld" rows="6" placeholder="paradox = 矛盾&#10;extinction = 滅絕&#10;shed light on = 揭示"></textarea>
+      <button class="check-btn" id="bulkBtn" style="width:100%" onclick="bulkAdd()">＋ 全部加入</button>
+      <div class="feedback" id="bulkFb"></div>
+    </div>
+    <div class="add-sec">
+      <h3>新增單元</h3>
+      <div class="row2"><input id="auEmoji" class="fld" style="width:70px;text-align:center" placeholder="📘"><input id="auName" class="fld" placeholder="單元名稱，例如 IELTS Listening"></div>
+      <button class="check-btn" style="width:100%" onclick="addUnit()">＋ 建立單元</button>
+      <div class="feedback" id="auFb"></div>
+    </div>
+    <div class="add-sec">
+      <h3>我新增的內容</h3>
+      <div id="customList"></div>
+    </div>
+    <div class="add-sec">
+      <h3>設定</h3>
+      <div class="note">AI 例句需要你自己的 Anthropic API key（到 console.anthropic.com 申請）。key 只會存在這台裝置的瀏覽器裡，請只在自己的裝置上使用。練習時的例句也會改成每次由 AI 重新生成。</div>
+      <div class="row2"><input id="apiKey" class="fld" type="password" placeholder="sk-ant-..." autocomplete="off"><button class="check-btn" onclick="saveKey()">儲存</button></div>
+      <div class="feedback" id="keyFb"></div>
+      <div class="note" style="margin-top:12px">自己加的單字、單元和所有學習紀錄都只存在這台裝置。換裝置或清除瀏覽器資料前，先匯出備份；在新裝置匯入就能接著用。</div>
+      <div class="row2"><button class="check-btn" style="flex:1;background:var(--accent3)" onclick="exportData()">⬇ 匯出備份</button><button class="check-btn" style="flex:1;background:var(--surface2);color:var(--text);border:1px solid var(--border)" onclick="document.getElementById('impFile').click()">⬆ 匯入備份</button></div>
+      <input type="file" id="impFile" accept=".json,application/json" style="display:none" onchange="importData(this)">
+      <div class="feedback" id="bkFb"></div>
     </div>
   </div>
 </main>
@@ -307,7 +371,7 @@ const UNITS=[{id:'inspiration',name:'Inspiration',emoji:'✨',words:[
 {w:'bargain',zh:'划算；便宜貨',type:'n',ex:'My rabbit only cost ten dollars, which was an incredible bargain.',exZh:'我的兔子只花了十美元，這真是非常划算。'},
 {w:'companionship',zh:'陪伴',type:'n',ex:'The companionship of a pet can greatly improve your mental wellbeing.',exZh:'寵物的陪伴可以大大改善你的心理健康。'},
 {w:'worthwhile investment',zh:'值得的投資',type:'phrase',ex:'Spending on education is always a worthwhile investment for your future.',exZh:'在教育上的投資對你的未來始終是值得的。'},
-{w:'reckон',zh:'認為；估計',type:'v',ex:'I reckon saving early is the smartest financial decision you can make.',exZh:'我認為及早儲蓄是你能做出的最明智的財務決定。'},
+{w:'reckon',zh:'認為；估計',type:'v',ex:'I reckon saving early is the smartest financial decision you can make.',exZh:'我認為及早儲蓄是你能做出的最明智的財務決定。'},
 {w:'astonishing',zh:'令人驚嘆的',type:'adj',ex:'The effect of compound interest over thirty years is absolutely astonishing.',exZh:'三十年複利的效果絕對令人驚嘆。'},
 {w:'gradually',zh:'逐漸地',type:'adv',ex:'I gradually built my savings by cutting unnecessary daily expenses.',exZh:'我通過削減不必要的日常開銷逐漸積累了儲蓄。'},
 {w:'constantly',zh:'持續地',type:'adv',ex:'We are constantly bombarded with ads encouraging us to spend more.',exZh:'我們不斷受到鼓勵我們多消費的廣告轟炸。'},
@@ -684,6 +748,21 @@ const UNITS=[{id:'inspiration',name:'Inspiration',emoji:'✨',words:[
 
 function lsGet(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
+
+// ── CUSTOM CONTENT (stored on this device only) ──────
+let custom;try{custom=JSON.parse(lsGet('wf2_custom','{"units":[],"extra":{}}'))}catch(e){custom={units:[],extra:{}}}
+if(!custom.units)custom.units=[];if(!custom.extra)custom.extra={};
+const BUILTIN_IDS=UNITS.map(u=>u.id);
+function saveCustom(){lsSet('wf2_custom',JSON.stringify(custom));}
+(function applyCustom(){
+  custom.units.forEach(cu=>{if(!UNITS.find(u=>u.id===cu.id))UNITS.push(cu);});
+  Object.keys(custom.extra).forEach(uid=>{
+    const u=UNITS.find(x=>x.id===uid);if(!u)return;const ex=custom.extra[uid];
+    (ex.words||[]).forEach(w=>{if(!u.words.find(x=>x.w===w.w))u.words.push(w);});
+    (ex.sentences||[]).forEach(se=>{if(!u.sentences.find(x=>x.en===se.en))u.sentences.push(se);});
+  });
+})();
 let prog;try{prog=JSON.parse(lsGet('wf2_prog','{}'))}catch(e){prog={}}
 let score=parseInt(lsGet('wf2_score','0'));
 let streak=parseInt(lsGet('wf2_streak','0'));
@@ -744,8 +823,9 @@ function switchTab(p,el){
   document.querySelectorAll('.tab-btn').forEach(e=>e.classList.remove('on'));
   document.getElementById('page-'+p).classList.add('on');
   el.classList.add('on');
-  if(p==='words'){renderWB();document.getElementById('wordQuizArea').style.display='none';}
+  if(p==='words'){renderWB();renderUnitQuizList();document.getElementById('wordQuizArea').style.display='none';}
   if(p==='sentences')initSentTab();
+  if(p==='add'){populateSels();renderCustomList();showKeyStatus();}
   if(p==='practice'&&document.getElementById('topicListView').style.display!=='none')renderTopics();
 }
 
@@ -908,13 +988,13 @@ function renderWMC(){
   const baseEx = w.ex;
   const masked=baseEx.replace(new RegExp(escR(w.w),'gi'),'<span class="blank"></span>');
   document.getElementById('practiceArea').innerHTML=`<div class="qcard">
-    <div class="qcard-top"><span class="badge badge-mc">Multiple Choice</span><button class="speak-btn" onclick="speak('${escH(w.w)}')">🔊 Play</button></div>
+    <div class="qcard-top"><span class="badge badge-mc">Multiple Choice</span><button class="speak-btn" onclick="speak(CI.word.w)">🔊 Play</button></div>
     <div class="pdots">${dots(p.mc,p.fi)}</div>
     <div class="word-hint">${w.type}</div>
     <div class="sent-box" id="mcSentBox"><div style="display:flex;align-items:center;gap:6px;color:var(--text3);font-size:13px"><div class="spinner" style="width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;flex-shrink:0"></div>Generating example…</div></div>
     <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
     <div id="szh" style="display:none;font-size:12px;color:var(--text3);padding:6px 14px 10px;margin-top:-8px;line-height:1.5;font-style:italic"></div>
-    <div class="opts" id="optsEl">${opts.map(o=>`<button class="opt" onclick="chkMC(this,'${escH(o.w)}','${escH(w.w)}')" data-zh="${escH(o.zh)}">${escH(o.w)}<span class="opt-zh"></span></button>`).join('')}</div>
+    <div class="opts" id="optsEl">${opts.map(o=>`<button class="opt" data-w="${escH(o.w)}" onclick="chkMC(this,this.dataset.w,CI.word.w)" data-zh="${escH(o.zh)}">${escH(o.w)}<span class="opt-zh"></span></button>`).join('')}</div>
     <div class="feedback" id="fb"></div>
     <div class="mastered-banner" id="mb">🎓 Word mastered!</div>
     <button class="next-btn" id="nb" onclick="nextQ()">Next →</button>
@@ -923,50 +1003,43 @@ function renderWMC(){
 }
 
 
+// ── AI (needs the user's own API key, saved on this device) ──
+const AI_MODEL='claude-haiku-5-5';
+function getKey(){return lsGet('wf2_apikey','');}
+async function callClaude(prompt,maxTok){
+  const key=getKey();if(!key)return null;
+  const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:AI_MODEL,max_tokens:maxTok||300,messages:[{role:'user',content:prompt}]})});
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok)throw new Error((data.error&&data.error.message)||('HTTP '+res.status));
+  return ((data.content&&data.content[0]&&data.content[0].text)||'').trim();
+}
+function hasWord(sent,w){return !!sent&&sent.toLowerCase().includes(w.toLowerCase());}
+async function freshSentence(w){
+  const raw=await callClaude('Write ONE natural English sentence (10-18 words, IELTS academic level) using the word/phrase: "'+w.w+'". The word must appear exactly as written. Then on a new line write the Traditional Chinese (Taiwan) translation. Format:\nENGLISH: [sentence]\nCHINESE: [translation]',200);
+  if(!raw)return null;
+  const en=(raw.match(/ENGLISH:\s*(.+)/)||[])[1],zh=(raw.match(/CHINESE:\s*(.+)/)||[])[1];
+  return hasWord(en,w.w)?{ex:en.trim(),zh:(zh||'').trim()}:null;
+}
 async function fetchFreshExFI(w){
   try{
-    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-      model:'claude-sonnet-4-20250514',max_tokens:200,
-      messages:[{role:'user',content:'Write ONE natural English sentence (10-18 words) using the word/phrase: "'+w.w+'". The word must appear exactly as written. Then on a new line write the Traditional Chinese translation. Format:\nENGLISH: [sentence]\nCHINESE: [translation]'}]
-    })});
-    const data=await res.json();
-    const raw=(data.content?.[0]?.text||'').trim();
-    const enMatch=raw.match(/ENGLISH:\s*(.+)/);
-    const zhMatch=raw.match(/CHINESE:\s*(.+)/);
-    const ex=enMatch?enMatch[1].trim():raw.split('\n')[0].trim();
-    const zh=zhMatch?zhMatch[1].trim():'';
-    if(ex&&CI&&CI.word&&CI.word.w===w.w){
-      const b=document.getElementById('fiiSentBox');
-      if(b){b.textContent=ex.replace(new RegExp(escR(w.w),'gi'),'______');}
-      const szhEl=document.getElementById('szh');
-      if(szhEl&&zh){szhEl.textContent=zh;}
-      CI.freshEx=ex;CI.freshExZh=zh;
+    const r=await freshSentence(w);
+    if(r&&CI&&CI.word&&CI.word.w===w.w){
+      const b=document.getElementById('fiiSentBox');if(b)b.textContent=r.ex.replace(new RegExp(escR(w.w),'gi'),'______');
+      const z=document.getElementById('szh');if(z&&r.zh)z.textContent=r.zh;
+      CI.freshEx=r.ex;CI.freshExZh=r.zh;
     }
-  }catch(e){/* fallback: keep stored sentence */}
+  }catch(e){/* keep stored sentence */}
 }
-
 async function fetchFreshEx(w){
+  const fallback=()=>{const b=document.getElementById('mcSentBox');if(b&&CI&&CI.word&&CI.word.w===w.w)b.innerHTML=w.ex?w.ex.replace(new RegExp(escR(w.w),'gi'),'<span class="blank"></span>'):`<span style="color:var(--text3)">中文：</span>${escH(w.zh)}`;};
+  if(!getKey()){fallback();return;}
   try{
-    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-      model:'claude-sonnet-4-20250514',max_tokens:200,
-      messages:[{role:'user',content:'Write ONE natural English sentence (10-18 words) using the word/phrase: "'+w.w+'". The word must appear exactly as written. Then on a new line write the Traditional Chinese translation of that sentence. Format:\nENGLISH: [sentence]\nCHINESE: [translation]'}]
-    })});
-    const data=await res.json();
-    const raw=(data.content?.[0]?.text||'').trim();
-    const enMatch=raw.match(/ENGLISH:\s*(.+)/);
-    const zhMatch=raw.match(/CHINESE:\s*(.+)/);
-    const ex=enMatch?enMatch[1].trim():raw.split('\n')[0].trim();
-    const zh=zhMatch?zhMatch[1].trim():'';
-    if(ex&&CI&&CI.word&&CI.word.w===w.w){
-      const b=document.getElementById('mcSentBox');
-      if(b){b.innerHTML=ex.replace(new RegExp(escR(w.w),'gi'),'<span class="blank"></span>');}
-      CI.freshEx=ex;
-      CI.freshExZh=zh;
-    }
-  }catch(e){
-    const b=document.getElementById('mcSentBox');
-    if(b){b.innerHTML=w.ex.replace(new RegExp(escR(w.w),'gi'),'<span class="blank"></span>');}
-  }
+    const r=await freshSentence(w);
+    if(r&&CI&&CI.word&&CI.word.w===w.w){
+      const b=document.getElementById('mcSentBox');if(b)b.innerHTML=r.ex.replace(new RegExp(escR(w.w),'gi'),'<span class="blank"></span>');
+      CI.freshEx=r.ex;CI.freshExZh=r.zh;
+    }else fallback();
+  }catch(e){fallback();}
 }
 
 function chkMC(btn,chosen,correct){
@@ -991,9 +1064,9 @@ function chkMC(btn,chosen,correct){
 
 function renderWFI(){
   const w=CI.word,p=wp(CU.id,w.w);
-  const masked=w.ex.replace(new RegExp(escR(w.w),'gi'),'______');
+  const masked=w.ex?w.ex.replace(new RegExp(escR(w.w),'gi'),'______'):'（看中文，拼出這個單字）';
   document.getElementById('practiceArea').innerHTML=`<div class="qcard">
-    <div class="qcard-top"><span class="badge badge-fi">Spell it out</span><button class="speak-btn" onclick="speak('${escH(w.w)}')">🔊 Play</button></div>
+    <div class="qcard-top"><span class="badge badge-fi">Spell it out</span><button class="speak-btn" onclick="speak(CI.word.w)">🔊 Play</button></div>
     <div class="pdots">${dots(p.mc,p.fi)}</div>
     <div class="word-hint">${w.type} · ${escH(w.zh)}</div>
     <div class="sent-box" id="fiiSentBox">${escH(masked)}</div>
@@ -1110,7 +1183,7 @@ function finJig(ok,skip){
   const szh=document.getElementById('szh');if(szh){szh.style.display='block';szh.textContent=s.zh;}
   const fb=document.getElementById('fb');
   if(ok){sound('ok');speak(s.en,700);fb.className='feedback ok';fb.textContent=['Correct! 🎉','Perfect order! ✨','Spot on!'][Math.floor(Math.random()*3)];
-    const p=sp(CU.id,window._cs.idx);p.c=Math.min(2,p.c+1);score+=10+streak;streak++;todayDone++;todaySentDone++;recordAnswer(true,CU?.id);saveTd();showPop('+'+(10+Math.max(0,streak-1)));updateHeader();
+    const p=sp(CU.id,window._cs.idx);p.jig=Math.min(2,p.jig+1);score+=10+streak;streak++;todayDone++;todaySentDone++;recordAnswer(true,CU?.id);saveTd();showPop('+'+(10+Math.max(0,streak-1)));updateHeader();
   }else{sound('bad');speak(s.en,700);fb.className='feedback bad';fb.textContent=skip?"Here's the correct sentence:":'Not quite right.';streak=0;todayDone++;saveTd();updateHeader();}
   saveAll();document.getElementById('nb').classList.add('show');
 }
@@ -1118,7 +1191,7 @@ function finJig(ok,skip){
 function renderSTyp(){
   const s=CI.sent;window._cs={sent:s,idx:CI.idx};
   document.getElementById('practiceArea').innerHTML=`<div class="qcard">
-    <div class="qcard-top"><span class="badge badge-fi">✏️ Write it out</span><button class="speak-btn" onclick="speak('${escH(s.en)}')">🔊 Play</button></div>
+    <div class="qcard-top"><span class="badge badge-fi">✏️ Write it out</span><button class="speak-btn" onclick="speak(window._cs.sent.en)">🔊 Play</button></div>
     <div style="font-size:15px;font-weight:600;line-height:1.6;margin-bottom:14px">${escH(s.zh)}</div>
     <textarea class="sent-typing" id="sti" placeholder="Write the full English sentence…" oninput="stCh()"></textarea>
     <div class="hint-row" style="margin-top:8px"><button class="hint-btn" id="shb" onclick="sentHint()">💡 Hint (first 3 words)</button><button class="skip-btn" onclick="chkSTyp(true)">❌ Skip</button></div>
@@ -1139,7 +1212,7 @@ function chkSTyp(skip){
   const szh=document.getElementById('szh');if(szh){szh.style.display='block';szh.textContent=window._cs.sent.zh;}
   const fb=document.getElementById('fb');
   if(ok){if(inp)inp.classList.add('correct');sound('ok');speak(correct,700);fb.className='feedback ok';fb.textContent=['Perfect! 🎉','Nailed it! ✨','Excellent!'][Math.floor(Math.random()*3)];
-    const p=sp(CU.id,window._cs.idx);p.c=Math.min(2,p.c+1);score+=10+streak;streak++;todayDone++;todaySentDone++;recordAnswer(true,CU?.id);saveTd();showPop('+'+(10+Math.max(0,streak-1)));updateHeader();
+    const p=sp(CU.id,window._cs.idx);p.typ=Math.min(2,p.typ+1);score+=10+streak;streak++;todayDone++;todaySentDone++;recordAnswer(true,CU?.id);saveTd();showPop('+'+(10+Math.max(0,streak-1)));updateHeader();
   }else{if(inp)inp.classList.add('wrong');sound('bad');speak(correct,700);fb.className='feedback bad';
     const wp2=(!skip&&val)?`<span style="text-decoration:line-through;color:var(--accent2)">${escH(val)}</span><br>`:'';
     fb.innerHTML=wp2+`<span style="color:var(--accent2)">${escH(correct)}</span>`;streak=0;todayDone++;todaySentDone++;recordAnswer(false,CU?.id);saveTd();updateHeader();}
@@ -1151,7 +1224,7 @@ function renderWB(){
   const units=sel==='all'?UNITS:UNITS.filter(u=>u.id===sel);
   document.getElementById('wordGrid').innerHTML=units.flatMap(u=>u.words.map(w=>{
     const p=wp(u.id,w.w);const m=(p.mc>=2&&p.fi>=2)?4:p.mc>=2?2:p.mc>=1?1:0;
-    return`<div class="wcard" onclick="speak('${escH(w.w)}')"><div class="mdot m${m}"></div><div class="wcard-en">${escH(w.w)}</div><div class="wcard-zh">${escH(w.zh)}</div><div class="wcard-type">${w.type}</div></div>`;
+    return`<div class="wcard" data-w="${escH(w.w)}" onclick="speak(this.dataset.w)"><div class="mdot m${m}"></div><div class="wcard-en">${escH(w.w)}</div><div class="wcard-zh">${escH(w.zh)}</div><div class="wcard-type">${w.type}</div></div>`;
   })).join('');
 }
 
@@ -1419,18 +1492,260 @@ function closeWordQuiz(){
   document.getElementById('wordQuizArea').style.display='none';
 }
 
+// ── UNIT QUIZ (3 lights per day) ─────────────────────
+const UQ_SIZE=10, UQ_LIGHTS=3;
+let uqLights;try{uqLights=JSON.parse(lsGet('wf2_uql_'+today,'{}'))}catch(e){uqLights={}}
+let uqWeak;try{uqWeak=JSON.parse(lsGet('wf2_uqweak','{}'))}catch(e){uqWeak={}}
+let uqFocus;try{uqFocus=JSON.parse(lsGet('wf2_uqfocus','[]'))}catch(e){uqFocus=[]}
+let uqStreak;try{uqStreak=JSON.parse(lsGet('wf2_uqstreak','{}'))}catch(e){uqStreak={}}
+function uqSave(){lsSet('wf2_uql_'+today,JSON.stringify(uqLights));lsSet('wf2_uqweak',JSON.stringify(uqWeak));lsSet('wf2_uqfocus',JSON.stringify(uqFocus));lsSet('wf2_uqstreak',JSON.stringify(uqStreak));}
+function yesterdayStr(){const d=new Date();d.setDate(d.getDate()-1);return d.toDateString();}
+function uqStreakNum(uid){const s=uqStreak[uid];if(!s)return 0;return(s.last===today||s.last===yesterdayStr())?s.count:0;}
+
+function renderUnitQuizList(){
+  const el=document.getElementById('unitQuizList');if(!el)return;
+  const sorted=[...UNITS].sort((a,b)=>(uqFocus.includes(b.id)?1:0)-(uqFocus.includes(a.id)?1:0));
+  el.innerHTML=`<div class="section-label">Daily Unit Quiz · 10 題全對亮一燈 · ⭐ = 今日重點</div>`+sorted.map(u=>{
+    const n=uqLights[u.id]||0,f=uqFocus.includes(u.id),st=uqStreakNum(u.id);
+    const lights=[0,1,2].map(i=>`<span class="uq-light ${i<n?'on':''}"></span>`).join('');
+    return `<div class="uq-row ${f?'focus':''}">
+      <button class="uq-star" onclick="toggleFocus('${u.id}')">${f?'⭐':'☆'}</button>
+      <div class="uq-name">${u.emoji} ${escH(u.name)}${st>0?`<span class="uq-streak">🔥${st}</span>`:''}</div>
+      <div class="uq-lights">${lights}</div>
+      <button class="uq-go" onclick="startUnitQuiz('${u.id}')">${n>=UQ_LIGHTS?'✓ 再練':'Start'}</button>
+    </div>`;
+  }).join('');
+}
+function toggleFocus(uid){const i=uqFocus.indexOf(uid);if(i>=0)uqFocus.splice(i,1);else uqFocus.push(uid);uqSave();renderUnitQuizList();}
+
+let uq=null;
+// Weighted pick: words answered wrong recently show up more often
+function uqPick(u){
+  const pool=u.words.map(w=>({w,wt:1+2*(uqWeak[u.id+'__'+w.w]||0)}));
+  const picked=[],n=Math.min(UQ_SIZE,pool.length);
+  while(picked.length<n){
+    const tot=pool.reduce((s,x)=>s+x.wt,0);let r=Math.random()*tot,i=0;
+    for(;i<pool.length;i++){r-=pool[i].wt;if(r<=0)break;}
+    i=Math.min(i,pool.length-1);picked.push(pool[i].w);pool.splice(i,1);
+  }
+  return picked;
+}
+function startUnitQuiz(uid){
+  const u=UNITS.find(x=>x.id===uid);
+  if(!u||u.words.length<4){const a=document.getElementById('wordQuizArea');a.style.display='block';a.innerHTML=`<div class="qcard" style="text-align:center;color:var(--text2);font-size:14px">這個單元至少要有 4 個字才能考試 🙂<br><button class="uq-close" style="margin-top:10px" onclick="closeWordQuiz()">關閉</button></div>`;return;}
+  uq={u,qs:uqPick(u),i:0,correct:0,wrong:[],answered:false};
+  const area=document.getElementById('wordQuizArea');area.style.display='block';
+  renderUQ();area.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function renderUQ(){
+  const {u,qs,i}=uq,w=qs[i];uq.answered=false;
+  const dir=Math.random()<.5?'en2zh':'zh2en';uq.dir=dir;
+  const others=u.words.filter(x=>x.w!==w.w).sort(()=>Math.random()-.5).slice(0,3);
+  const opts=[...others,w].sort(()=>Math.random()-.5);
+  const prompt=dir==='en2zh'
+    ?`<div style="font-family:'Instrument Serif',serif;font-size:28px;letter-spacing:-.5px;margin-bottom:4px">${escH(w.w)}</div>`
+    :`<div style="font-size:19px;font-weight:600;line-height:1.5;margin-bottom:4px">${escH(w.zh)}</div>`;
+  document.getElementById('wordQuizArea').innerHTML=`<div class="qcard" style="border-color:var(--purple)">
+    <div class="qcard-top"><span class="badge badge-mc">${u.emoji} ${escH(u.name)} · ${i+1}/${qs.length}</span><button class="uq-close" onclick="closeWordQuiz()">✕ Close</button></div>
+    <div class="pdots">${qs.map((_,k)=>`<div class="pdot ${k<i?(uq.wrong.includes(k)?'bad':'done'):(k===i?'active':'')}"></div>`).join('')}</div>
+    ${prompt}
+    <div style="font-size:12px;color:var(--text3);margin-bottom:16px">${w.type} · ${dir==='en2zh'?'選中文意思':'選英文單字'}</div>
+    <div class="opts" id="uqOpts">${opts.map(o=>`<button class="opt" data-ok="${o.w===w.w?1:0}" onclick="chkUQ(this)">${escH(dir==='en2zh'?o.zh:o.w)}</button>`).join('')}</div>
+    <div class="feedback" id="uqfb"></div>
+    <button class="next-btn" id="uqnb" onclick="nextUQ()">Next →</button>
+  </div>`;
+  if(dir==='en2zh')speak(w.w);
+}
+function chkUQ(btn){
+  if(!uq||uq.answered)return;uq.answered=true;
+  const w=uq.qs[uq.i],ok=btn.dataset.ok==='1',key=uq.u.id+'__'+w.w;
+  document.querySelectorAll('#uqOpts .opt').forEach(b=>{b.disabled=true;if(b.dataset.ok==='1')b.classList.add('correct');});
+  const fb=document.getElementById('uqfb');
+  if(ok){uq.correct++;sound('ok');uqWeak[key]=Math.max(0,(uqWeak[key]||0)-1);fb.className='feedback ok';fb.textContent=['Correct! ✨','Right! 🎉','Yes!'][Math.floor(Math.random()*3)];}
+  else{btn.classList.add('wrong');uq.wrong.push(uq.i);sound('bad');uqWeak[key]=(uqWeak[key]||0)+2;fb.className='feedback bad';fb.innerHTML=`<b>${escH(w.w)}</b> — ${escH(w.zh)}`;}
+  if(uq.dir==='zh2en')speak(w.w,400);
+  recordAnswer(ok,uq.u.id);saveTd();saveAll();uqSave();
+  const nb=document.getElementById('uqnb');nb.textContent=uq.i+1>=uq.qs.length?'See result →':'Next →';nb.classList.add('show');
+}
+function nextUQ(){uq.i++;if(uq.i>=uq.qs.length)finishUQ();else renderUQ();}
+function finishUQ(){
+  const {u,qs,correct}=uq,perfect=correct===qs.length;
+  let n=uqLights[u.id]||0,msg;
+  if(perfect){
+    if(n<UQ_LIGHTS){
+      n++;uqLights[u.id]=n;
+      if(n===UQ_LIGHTS){const s=uqStreak[u.id];if(!s||s.last!==today)uqStreak[u.id]={last:today,count:(s&&s.last===yesterdayStr())?s.count+1:1};}
+    }
+    msg=n>=UQ_LIGHTS?'三燈全亮！今天這個單元完成了 🎉':`全對！亮了第 ${n} 顆燈 💡`;
+  }else msg=`答對 ${correct}/${qs.length}。答錯的字之後會比較常出現，再試一次！`;
+  uqSave();
+  const wrongList=uq.wrong.map(k=>qs[k]).map(w=>`<div style="font-size:13px;padding:7px 0;border-bottom:1px solid var(--border)"><b>${escH(w.w)}</b> <span style="color:var(--text2)">${escH(w.zh)}</span></div>`).join('');
+  const st=uqStreakNum(u.id);
+  document.getElementById('wordQuizArea').innerHTML=`<div class="qcard" style="border-color:${perfect?'var(--accent3)':'var(--purple)'};text-align:center">
+    <div class="uq-lights" style="justify-content:center;margin-bottom:12px">${[0,1,2].map(i=>`<span class="uq-light big ${i<n?'on':''}"></span>`).join('')}</div>
+    <div style="font-family:'Instrument Serif',serif;font-size:24px;margin-bottom:6px">${correct}/${qs.length}</div>
+    <div style="font-size:14px;color:var(--text2);margin-bottom:${st>0?6:14}px">${msg}</div>
+    ${st>0?`<div style="font-size:12px;color:var(--accent);margin-bottom:14px">🔥 連續 ${st} 天三燈全亮</div>`:''}
+    ${wrongList?`<div style="text-align:left;margin-bottom:14px"><div class="section-label" style="margin-bottom:4px">答錯的字</div>${wrongList}</div>`:''}
+    <div style="display:flex;gap:8px"><button class="check-btn" style="flex:1" onclick="startUnitQuiz('${u.id}')">再考一次</button><button class="check-btn" style="flex:1;background:var(--surface2);color:var(--text);border:1px solid var(--border)" onclick="closeWordQuiz()">關閉</button></div>
+  </div>`;
+  renderUnitQuizList();
+}
+
 function renderSL(){renderSentListArea(UNITS);}
 
 
 function populateSels(){
   ['wbSel','sentSel'].forEach(id=>{
-    const sel=document.getElementById(id);
-    UNITS.forEach(u=>{const o=document.createElement('option');o.value=u.id;o.textContent=u.name;sel.appendChild(o);});
+    const sel=document.getElementById(id);const v=sel.value;
+    sel.innerHTML='<option value="all">All Units</option>'+UNITS.map(u=>`<option value="${u.id}">${escH(u.name)}</option>`).join('');
+    sel.value=UNITS.find(u=>u.id===v)?v:'all';
   });
+  const aw=document.getElementById('awUnit');
+  if(aw){const v=aw.value;aw.innerHTML=UNITS.map(u=>`<option value="${u.id}">${u.emoji} ${escH(u.name)}</option>`).join('');if(UNITS.find(u=>u.id===v))aw.value=v;}
+}
+
+// ── ADD WORDS / UNITS ────────────────────────────────
+function val(id){return(document.getElementById(id)?.value||'').trim();}
+function fbMsg(id,msg,ok){const el=document.getElementById(id);if(el){el.className='feedback '+(ok?'ok':'bad');el.textContent=msg;}}
+const TYPES=['n','v','adj','adv','phrase','conj'];
+function addWordData(uid,w,addSent){
+  const u=UNITS.find(x=>x.id===uid);if(!u)return false;
+  if(u.words.find(x=>x.w.toLowerCase()===w.w.toLowerCase()))return false;
+  const sent=(addSent&&w.ex&&w.exZh)?{en:w.ex,zh:w.exZh}:null;
+  if(BUILTIN_IDS.includes(uid)){
+    if(!custom.extra[uid])custom.extra[uid]={words:[],sentences:[]};
+    custom.extra[uid].words.push(w);
+    if(sent&&!custom.extra[uid].sentences.find(x=>x.en===sent.en))custom.extra[uid].sentences.push(sent);
+  }
+  u.words.push(w);
+  if(sent&&!u.sentences.find(x=>x.en===sent.en))u.sentences.push(sent);
+  saveCustom();return true;
+}
+async function genExamples(items){
+  const list=items.map((x,i)=>`${i+1}. ${x.w}${x.zh?' ('+x.zh+')':''}`).join('\n');
+  const prompt=`You are helping a Taiwanese student prepare for IELTS (target band 7).
+For each word or phrase below, write ONE natural English example sentence (10-18 words, IELTS academic style). The word/phrase must appear in the sentence EXACTLY as written (same spelling and form; do not conjugate or pluralise it). Give a Traditional Chinese (Taiwan) translation of the sentence, and a part-of-speech label (one of: n, v, adj, adv, phrase, conj).
+If no Chinese meaning is given, also write a short Traditional Chinese meaning; if one is given, keep it exactly.
+Reply with ONLY a JSON array, no other text:
+[{"w":"...","type":"...","zh":"...","ex":"...","exZh":"..."}]
+
+${list}`;
+  const raw=await callClaude(prompt,Math.min(4000,220*items.length+200));
+  const m=(raw||'').match(/\[[\s\S]*\]/);if(!m)throw new Error('AI 回覆的格式不對');
+  return JSON.parse(m[0]);
+}
+async function aiGenOne(){
+  const w=val('awW');if(!w)return fbMsg('awFb','先輸入單字',false);
+  if(!getKey())return fbMsg('awFb','要先在最下面「設定」輸入 API key，或自己寫例句',false);
+  const b=document.getElementById('awGen');b.disabled=true;b.textContent='生成中…';
+  try{
+    const r=(await genExamples([{w,zh:val('awZh')}]))[0]||{};
+    if(!hasWord(r.ex,w))throw new Error('例句沒有包含這個字，再按一次試試');
+    document.getElementById('awEx').value=r.ex;document.getElementById('awExZh').value=r.exZh||'';
+    if(!val('awZh')&&r.zh)document.getElementById('awZh').value=r.zh;
+    if(TYPES.includes(r.type))document.getElementById('awType').value=r.type;
+    fbMsg('awFb','已生成，可以修改後再按「加入」',true);
+  }catch(e){fbMsg('awFb','生成失敗：'+e.message,false);}
+  b.disabled=false;b.textContent='✨ AI 生成例句';
+}
+function addWord(){
+  const uid=val('awUnit'),w=val('awW'),zh=val('awZh'),ex=val('awEx'),exZh=val('awExZh'),type=val('awType');
+  if(!w||!zh)return fbMsg('awFb','單字和中文都要填',false);
+  if(ex&&!hasWord(ex,w))return fbMsg('awFb','例句裡要有「'+w+'」（同樣拼法），練習時才能挖空',false);
+  if(!addWordData(uid,{w,zh,type,ex,exZh},document.getElementById('awSent').checked))return fbMsg('awFb','這個單元已經有「'+w+'」了',false);
+  ['awW','awZh','awEx','awExZh'].forEach(id=>document.getElementById(id).value='');
+  fbMsg('awFb','已加入「'+w+'」✓',true);renderCustomList();
+}
+async function bulkAdd(){
+  const uid=val('awUnit'),u=UNITS.find(x=>x.id===uid);if(!u)return;
+  let items=document.getElementById('bulkTxt').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
+    const i=l.search(/[=:：＝]/);return i>0?{w:l.slice(0,i).trim(),zh:l.slice(i+1).trim()}:{w:l,zh:''};
+  }).filter(x=>x.w&&!u.words.find(y=>y.w.toLowerCase()===x.w.toLowerCase()));
+  if(!items.length)return fbMsg('bulkFb','沒有新的單字可以加（可能都已經在單元裡了）',false);
+  const out=items.map(x=>({w:x.w,zh:x.zh,type:x.w.includes(' ')?'phrase':'n',ex:'',exZh:''}));
+  const btn=document.getElementById('bulkBtn');btn.disabled=true;
+  let aiErr='';
+  if(getKey()){
+    try{
+      for(let k=0;k<out.length;k+=12){
+        fbMsg('bulkFb',`AI 生成例句中… ${k}/${out.length}`,true);
+        const chunk=out.slice(k,k+12);const res=await genExamples(chunk);
+        chunk.forEach((o,j)=>{
+          const r=res.find(x=>(x.w||'').toLowerCase()===o.w.toLowerCase())||res[j]||{};
+          if(!o.zh&&r.zh)o.zh=r.zh;
+          if(TYPES.includes(r.type))o.type=r.type;
+          if(hasWord(r.ex,o.w)){o.ex=r.ex;o.exZh=r.exZh||'';}
+        });
+      }
+    }catch(e){aiErr='（AI 生成失敗：'+e.message+'）';}
+  }
+  const addSent=document.getElementById('awSent').checked;let n=0;const skipped=[];
+  out.forEach(o=>{if(!o.zh){skipped.push(o.w);return;}if(addWordData(uid,o,addSent))n++;});
+  btn.disabled=false;
+  if(n)document.getElementById('bulkTxt').value=skipped.join('\n');
+  fbMsg('bulkFb',`已加入 ${n} 個字到「${u.name}」${skipped.length?'；這些沒有中文所以沒加：'+skipped.join(', '):''}${aiErr}`,n>0);
+  renderCustomList();
+}
+function addUnit(){
+  const name=val('auName'),emoji=val('auEmoji')||'📘';
+  if(!name)return fbMsg('auFb','請輸入單元名稱',false);
+  const u={id:'c_'+Date.now().toString(36),name,emoji,words:[],sentences:[],custom:true};
+  custom.units.push(u);UNITS.push(u);saveCustom();
+  document.getElementById('auName').value='';document.getElementById('auEmoji').value='';
+  populateSels();document.getElementById('awUnit').value=u.id;
+  fbMsg('auFb','已建立「'+name+'」✓，上面的新增單字已經切換到這個單元',true);renderCustomList();
+}
+function cwItem(uid,w){
+  return `<div class="cw-item"><div><b>${escH(w.w)}</b> <span style="color:var(--text2)">${escH(w.zh)}</span>${w.ex?'':' <span style="color:var(--accent2);font-size:11px">無例句</span>'}</div><button class="del-btn" data-u="${uid}" data-w="${escH(w.w)}" onclick="deleteWord(this.dataset.u,this.dataset.w)">✕</button></div>`;
+}
+function renderCustomList(){
+  const el=document.getElementById('customList');if(!el)return;let h='';
+  custom.units.forEach(u=>{
+    h+=`<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px;margin-bottom:2px"><span>${u.emoji} ${escH(u.name)} <span style="color:var(--text3);font-weight:400;font-size:12px">${u.words.length} 字</span></span><button class="del-btn" data-u="${u.id}" onclick="deleteUnit(this.dataset.u)">刪除單元</button></div>${u.words.map(w=>cwItem(u.id,w)).join('')||'<div class="note">還沒有單字</div>'}</div>`;
+  });
+  Object.keys(custom.extra).forEach(uid=>{
+    const u=UNITS.find(x=>x.id===uid),ws=(custom.extra[uid].words)||[];if(!u||!ws.length)return;
+    h+=`<div style="margin-bottom:14px"><div style="font-weight:700;font-size:14px;margin-bottom:2px">${u.emoji} ${escH(u.name)} <span style="color:var(--text3);font-weight:400;font-size:12px">新增 ${ws.length} 字</span></div>${ws.map(w=>cwItem(uid,w)).join('')}</div>`;
+  });
+  el.innerHTML=h||'<div class="note">還沒有新增任何內容</div>';
+}
+function deleteWord(uid,word){
+  if(!confirm('刪除「'+word+'」？'))return;
+  const u=UNITS.find(x=>x.id===uid);if(u)u.words=u.words.filter(x=>x.w!==word);
+  if(custom.extra[uid])custom.extra[uid].words=custom.extra[uid].words.filter(x=>x.w!==word);
+  saveCustom();renderCustomList();
+}
+function deleteUnit(uid){
+  const u=UNITS.find(x=>x.id===uid);if(!u||!u.custom)return;
+  if(!confirm('刪除整個單元「'+u.name+'」和裡面的 '+u.words.length+' 個字？'))return;
+  custom.units=custom.units.filter(x=>x.id!==uid);UNITS.splice(UNITS.indexOf(u),1);
+  saveCustom();populateSels();renderCustomList();renderUnitQuizList();
+}
+function showKeyStatus(){const k=getKey();fbMsg('keyFb',k?'已設定 key（…'+k.slice(-4)+'）。清空後按儲存可以刪除。':'還沒有設定 key',!!k);}
+function saveKey(){const v=val('apiKey');if(v)lsSet('wf2_apikey',v);else lsDel('wf2_apikey');document.getElementById('apiKey').value='';showKeyStatus();}
+function exportData(){
+  const data={};
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('wf2_')&&k!=='wf2_apikey')data[k]=localStorage.getItem(k);}}catch(e){}
+  const blob=new Blob([JSON.stringify({app:'WordForge',exported:new Date().toISOString(),data})],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='wordforge-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a);a.click();a.remove();fbMsg('bkFb','已匯出備份 ✓（API key 不會被匯出）',true);
+}
+function importData(input){
+  const f=input.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{
+    try{const j=JSON.parse(r.result);if(!j.data)throw new Error();
+      if(!confirm('匯入會用備份覆蓋這台裝置目前的紀錄，確定嗎？'))return;
+      Object.entries(j.data).forEach(([k,v])=>{if(k.startsWith('wf2_'))lsSet(k,v);});
+      location.reload();
+    }catch(e){fbMsg('bkFb','這不是 WordForge 的備份檔',false);}
+  };
+  r.readAsText(f);input.value='';
 }
 
 populateSels();
 renderTopics();
+renderUnitQuizList();
 initSentTab();
 </script>
 </body>
